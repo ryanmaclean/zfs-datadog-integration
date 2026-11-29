@@ -300,7 +300,7 @@ ssh user@mac.local "bash ~/scripts/build-arm64-kernel-now.sh"
 ```bash
 # From iPad with Code App:
 # Connect to mac.local
-# Open folder: /Users/studio/CascadeProjects/
+# Open folder: ~/projects/
 # Edit files
 # Terminal runs on Mac
 # Full VS Code experience
