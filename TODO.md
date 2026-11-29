@@ -22,9 +22,9 @@
 5. Check Tauri logs for errors
 
 **Files**:
-- `/Users/studio/omnios-arm64-build/snapctl-gui/src/index.html`
-- `/Users/studio/omnios-arm64-build/snapctl-gui/src/main.js`
-- `/Users/studio/omnios-arm64-build/snapctl-gui/src-tauri/tauri.conf.json`
+- `omnios-arm64-build/snapctl-gui/src/index.html`
+- `omnios-arm64-build/snapctl-gui/src/main.js`
+- `omnios-arm64-build/snapctl-gui/src-tauri/tauri.conf.json`
 
 ---
 
