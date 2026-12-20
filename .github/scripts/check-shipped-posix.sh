@@ -20,7 +20,7 @@ fi
 
 fail=0
 count=0
-for f in $lib $zedlets $handlers install.sh uninstall.sh validate-config.sh config.sh config.sh.example; do
+while read -r f <&3; do
     path="scripts/$f"
     count=$((count + 1))
     before=$fail
@@ -48,7 +48,9 @@ for f in $lib $zedlets $handlers install.sh uninstall.sh validate-config.sh conf
         fail=1
     fi
     [ "$fail" -eq "$before" ] && printf '  ok    %s\n' "$path"
-done
+done 3<<EOF
+$(printf '%s ' "$lib" "$zedlets" "$handlers" install.sh uninstall.sh validate-config.sh config.sh config.sh.example | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 
 if [ "$fail" -ne 0 ]; then
     echo "Shipped-script POSIX check failed"
