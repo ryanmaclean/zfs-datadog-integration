@@ -81,8 +81,8 @@ echo ""
 # Run QEMU
 $QEMU_CMD \
     "${QEMU_ACCEL[@]}" \
-    -machine $QEMU_MACHINE \
-    -cpu $QEMU_CPU \
+    -machine "$QEMU_MACHINE" \
+    -cpu "$QEMU_CPU" \
     -smp 2 \
     -m 8G \
     -cdrom "$ISO_FILE" \
