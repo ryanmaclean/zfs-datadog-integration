@@ -44,7 +44,7 @@ else
     echo ""
     echo "=== 4. Installing in VMs ==="
     
-    for VM in $VMS; do
+    while read -r VM <&3; do
         echo ""
         echo "--- Installing in: $VM ---"
         
@@ -67,7 +67,9 @@ else
         limactl shell "$VM" -- sh /tmp/mlcode-extension/install-bsd.sh 2>&1 || echo "⚠️  Install failed (may need manual setup)"
         
         echo "✅ $VM: Installed"
-    done
+    done 3<<EOF
+$(printf '%s ' "$VMS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 fi
 
 echo ""
