@@ -68,7 +68,7 @@ benchmark_vm() {
     fi
     
     # Wait for download/setup
-    wait $pid 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
     
     local end_time
     end_time=$(date +%s)
