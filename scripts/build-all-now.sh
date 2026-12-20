@@ -11,7 +11,7 @@ echo "=== BUILDING ALL ARM64 IMAGES AND KERNELS ==="
 echo "Started: $(date)"
 
 LOGS_DIR="build-logs"
-mkdir -p $LOGS_DIR
+mkdir -p "$LOGS_DIR"
 
 # Function to build kernel in VM
 build_kernel() {
@@ -138,7 +138,7 @@ echo ""
 # Linux kernels (parallel)
 for VM in debian-zfs ubuntu-zfs rocky-zfs zfs-test; do
     if limactl list | grep -q "^${VM}.*Running"; then
-        build_kernel $VM
+        build_kernel "$VM"
     else
         echo "[${VM}] Not running, skipping"
     fi
@@ -177,7 +177,7 @@ echo ""
 # Check each VM
 for VM in debian-zfs ubuntu-zfs rocky-zfs zfs-test; do
     if limactl list | grep -q "^${VM}.*Running"; then
-        KERNEL=$(limactl shell $VM -- ls -lh /boot/vmlinuz-m-series 2>/dev/null | awk '{print $5}')
+        KERNEL=$(limactl shell "$VM" -- ls -lh /boot/vmlinuz-m-series 2>/dev/null | awk '{print $5}')
         if [ -n "$KERNEL" ]; then
             echo "✓ ${VM}: Kernel built ($KERNEL)"
         else
