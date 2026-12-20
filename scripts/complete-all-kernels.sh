@@ -13,10 +13,10 @@ for VM in debian-zfs ubuntu-zfs rocky-zfs; do
     echo "=== $VM ==="
     
     # Check if kernel compiled
-    if limactl shell $VM -- test -f /usr/src/linux/arch/arm64/boot/Image 2>/dev/null; then
+    if limactl shell "$VM" -- test -f /usr/src/linux/arch/arm64/boot/Image 2>/dev/null; then
         echo "✓ Kernel compiled! Installing..."
         
-        limactl shell $VM -- sudo bash -c '
+        limactl shell "$VM" -- sudo bash -c '
             cd /usr/src/linux
             make modules_install
             cp arch/arm64/boot/Image /boot/vmlinuz-m-series
@@ -37,7 +37,7 @@ for VM in debian-zfs ubuntu-zfs rocky-zfs; do
     else
         echo "⏳ Still compiling or failed"
         # Check if build process is running
-        limactl shell $VM -- ps aux | grep make | grep -v grep || echo "Build may have failed"
+        limactl shell "$VM" -- ps aux | grep make | grep -v grep || echo "Build may have failed"
     fi
 done
 
@@ -55,7 +55,7 @@ echo "=== SUMMARY ==="
 echo "Checking all VMs for kernels..."
 
 for VM in zfs-test debian-zfs ubuntu-zfs rocky-zfs; do
-    KERNEL=$(limactl shell $VM -- ls -lh /boot/vmlinuz-m-series 2>/dev/null | awk '{print $5}')
+    KERNEL=$(limactl shell "$VM" -- ls -lh /boot/vmlinuz-m-series 2>/dev/null | awk '{print $5}')
     if [ -n "$KERNEL" ]; then
         echo "✓ $VM: $KERNEL"
     else
