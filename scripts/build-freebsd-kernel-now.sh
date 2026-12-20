@@ -17,7 +17,7 @@ MAX_WAIT=300
 ELAPSED=0
 
 while [ $ELAPSED -lt $MAX_WAIT ]; do
-    if limactl shell $VM -- echo "ready" >/dev/null 2>&1; then
+    if limactl shell "$VM" -- echo "ready" >/dev/null 2>&1; then
         echo "✓ VM ready!"
         break
     fi
@@ -100,10 +100,10 @@ FBSD
 
 # Copy and execute
 echo "Copying build script..."
-limactl copy /tmp/build-freebsd-m-kernel.sh $VM:/tmp/
+limactl copy /tmp/build-freebsd-m-kernel.sh "$VM":/tmp/
 
 echo "Building FreeBSD kernel (30-45 minutes)..."
-limactl shell $VM -- sudo sh /tmp/build-freebsd-m-kernel.sh
+limactl shell "$VM" -- sudo sh /tmp/build-freebsd-m-kernel.sh
 
 echo ""
 echo "✓ FreeBSD M-series kernel built!"
