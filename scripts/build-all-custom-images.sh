@@ -136,7 +136,7 @@ while true; do
     sleep 30
     
     # Check each build
-    if ! ps -p $ARCH_PID > /dev/null 2>&1; then
+    if ! ps -p "$ARCH_PID" > /dev/null 2>&1; then
         if [ ! -f "$BUILD_DIR/arch-done" ]; then
             echo "${GREEN}✓ Arch build completed!${NC}"
             touch "$BUILD_DIR/arch-done"
@@ -144,7 +144,7 @@ while true; do
         fi
     fi
     
-    if ! ps -p $NETBSD_PID > /dev/null 2>&1; then
+    if ! ps -p "$NETBSD_PID" > /dev/null 2>&1; then
         if [ ! -f "$BUILD_DIR/netbsd-done" ]; then
             echo "${GREEN}✓ NetBSD build completed!${NC}"
             touch "$BUILD_DIR/netbsd-done"
@@ -152,7 +152,7 @@ while true; do
         fi
     fi
     
-    if ! ps -p $OPENBSD_PID > /dev/null 2>&1; then
+    if ! ps -p "$OPENBSD_PID" > /dev/null 2>&1; then
         if [ ! -f "$BUILD_DIR/openbsd-done" ]; then
             echo "${GREEN}✓ OpenBSD build completed!${NC}"
             touch "$BUILD_DIR/openbsd-done"
@@ -160,7 +160,7 @@ while true; do
         fi
     fi
     
-    if ! ps -p $GENTOO_PID > /dev/null 2>&1; then
+    if ! ps -p "$GENTOO_PID" > /dev/null 2>&1; then
         if [ ! -f "$BUILD_DIR/gentoo-done" ]; then
             echo "${GREEN}✓ Gentoo build completed!${NC}"
             touch "$BUILD_DIR/gentoo-done"
