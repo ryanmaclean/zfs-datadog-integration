@@ -49,8 +49,12 @@ work=$(mktemp -d)
 listener=''
 hog_pids=''
 stop_hogs() {
-    for p in $hog_pids; do kill "$p" 2> /dev/null || true; done
-    for p in $hog_pids; do wait "$p" 2> /dev/null || true; done
+    while read -r p <&3; do kill "$p" 2> /dev/null || true; done 3<<EOF
+$(printf '%s ' "$hog_pids" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
+    while read -r p <&3; do wait "$p" 2> /dev/null || true; done 3<<EOF
+$(printf '%s ' "$hog_pids" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
     hog_pids=''
 }
 stop_listener() {
