@@ -70,14 +70,18 @@ chmod +x "$work/bin/"*
 # ------------------------------------------------------------------ ZED dir
 zed="$work/zed.d"
 mkdir "$zed"
-for f in $lib $zedlets; do
+while read -r f <&3; do
     cp "scripts/$f" "$zed/$f"
     chmod +x "$zed/$f"
-done
-for f in $handlers; do
+done 3<<EOF
+$(printf '%s ' "$lib" "$zedlets" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
+while read -r f <&3; do
     cp "scripts/$f" "$zed/.$f"
     chmod +x "$zed/.$f"
-done
+done 3<<EOF
+$(printf '%s ' "$handlers" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 for forbidden in all-datadog.sh checksum-error.sh io-error.sh data-error.sh; do
     if [ -e "$zed/$forbidden" ] || [ -L "$zed/$forbidden" ]; then
         echo "Unexpected active route: $forbidden" >&2
@@ -187,7 +191,7 @@ run_suite() {
     out=$2
     : > "$out"
     export STUB_LOG="$out"
-    for script in lib-driver.sh $zedlets; do
+    while read -r script <&3; do
         case "$script" in
             ereport.fs.zfs.data-datadog.sh) class=ereport.fs.zfs.data ;;
             *checksum*) class=ereport.fs.zfs.checksum ;;
@@ -243,7 +247,9 @@ run_suite() {
                     fail=1
                 fi ;;
         esac
-    done
+    done 3<<EOF
+$(printf '%s ' lib-driver.sh "$zedlets" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 
     # ereport.fs.zfs.data (FreeBSD emits one per unreadable block) carries the
     # failed zio's fields and no vdev. Missing, empty, non-numeric or hostile
@@ -388,7 +394,7 @@ if [ $# -eq 0 ]; then
 fi
 
 fail=0
-for s in $shells; do
+while read -r s <&3; do
     run_missing_timestamp_cases "$s"
     run_suite "$s" "$work/transcript.$s"
     if [ -n "${ZEDLET_PAYLOADS_WRITE:-}" ]; then
@@ -403,5 +409,7 @@ for s in $shells; do
         echo "FAIL  $s: transcript differs from $golden (diff above)"
         fail=1
     fi
-done
+done 3<<EOF
+$(printf '%s ' "$shells" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 exit "$fail"
