@@ -68,8 +68,8 @@ echo "Installation will be interactive - follow TrueNAS installer"
 echo ""
 
 vfkit \
-  --cpus $CPUS \
-  --memory $MEMORY \
+  --cpus "$CPUS" \
+  --memory "$MEMORY" \
   --bootloader efi,variable-store="$VM_DIR/efi-vars.fd",create \
   --device virtio-blk,path="$VM_DIR/disk.img" \
   --device virtio-blk,path="$VM_DIR/zfs-disk1.img" \
