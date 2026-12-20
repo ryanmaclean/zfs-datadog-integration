@@ -21,7 +21,7 @@ if ! limactl list | grep -q "$VM.*Running"; then
 fi
 
 echo "Checking disk space..."
-AVAILABLE=$(limactl shell $VM -- df -BG / | awk 'NR==2 {print $4}' | sed 's/G//')
+AVAILABLE=$(limactl shell "$VM" -- df -BG / | awk 'NR==2 {print $4}' | sed 's/G//')
 if [ "$AVAILABLE" -lt 20 ]; then
   echo "WARNING: Only ${AVAILABLE}GB available. Kernel build needs ~20GB"
   echo "Consider expanding VM disk or cleaning up space"
@@ -160,7 +160,7 @@ chmod +x /tmp/build-m-kernel.sh
 
 # Copy to VM and execute
 echo "Copying build script to VM..."
-limactl copy /tmp/build-m-kernel.sh $VM:/tmp/
+limactl copy /tmp/build-m-kernel.sh "$VM":/tmp/
 
 echo ""
 echo "Starting kernel build in VM..."
@@ -168,7 +168,7 @@ echo "This will take 20-40 minutes depending on CPU cores"
 echo ""
 
 # Execute with proper error handling
-if limactl shell $VM -- sudo /tmp/build-m-kernel.sh; then
+if limactl shell "$VM" -- sudo /tmp/build-m-kernel.sh; then
   echo ""
   echo "✅ Kernel build SUCCESSFUL!"
   echo ""
