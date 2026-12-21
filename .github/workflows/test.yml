@@ -11,7 +11,7 @@ on:
 jobs:
   shellcheck:
     name: ShellCheck
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
 
@@ -51,7 +51,7 @@ jobs:
 
   syntax-check:
     name: Syntax Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
       - name: Reject shell paths that line-oriented checks cannot represent
@@ -122,7 +122,7 @@ jobs:
 
   shipped-zedlets:
     name: Shipped Zedlet Checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
 
@@ -149,7 +149,7 @@ jobs:
 
   mock-server-test:
     name: Loopback DogStatsD smoke (mock receiver)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       MOCK_BIND_HOST: '127.0.0.1'
       MOCK_DOGSTATSD_PORT: '18125'
@@ -245,7 +245,7 @@ jobs:
 
   documentation:
     name: Documentation Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
       
@@ -279,7 +279,7 @@ jobs:
 
   integration-structure:
     name: Integration Structure Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
       
