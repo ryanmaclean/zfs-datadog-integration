@@ -8,9 +8,19 @@ use tauri::Manager;
 use std::fs;
 use std::path::PathBuf;
 
+/// Accept only a single plain file name (no separators, `.` or `..`).
+fn safe_filename(filename: &str) -> Result<&str, String> {
+    let mut parts = std::path::Path::new(filename).components();
+    match (parts.next(), parts.next()) {
+        (Some(std::path::Component::Normal(_)), None) => Ok(filename),
+        _ => Err("invalid file name".to_string()),
+    }
+}
+
 // Save file to iCloud
 #[tauri::command]
 async fn save_to_icloud(filename: String, content: String) -> Result<String, String> {
+    let filename = safe_filename(&filename)?;
     let home = std::env::var("HOME").map_err(|e| e.to_string())?;
     let icloud_path = format!(
         "{}/Library/Mobile Documents/iCloud~com~zfsdev/Documents",
@@ -29,6 +39,7 @@ async fn save_to_icloud(filename: String, content: String) -> Result<String, Str
 // Load file from iCloud
 #[tauri::command]
 async fn load_from_icloud(filename: String) -> Result<String, String> {
+    let filename = safe_filename(&filename)?;
     let home = std::env::var("HOME").map_err(|e| e.to_string())?;
     let file_path = format!(
         "{}/Library/Mobile Documents/iCloud~com~zfsdev/Documents/{}",

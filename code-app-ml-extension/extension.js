@@ -208,6 +208,14 @@ List the most relevant files and why:`;
   }
 }
 
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 // Show search results
 function showSearchResults(results) {
   const panel = vscode.window.createWebviewPanel(
@@ -228,7 +236,7 @@ function showSearchResults(results) {
     </head>
     <body>
       <h2>🔍 Search Results (ML-powered)</h2>
-      <pre>${results}</pre>
+      <pre>${escapeHtml(results)}</pre>
     </body>
     </html>
   `;
