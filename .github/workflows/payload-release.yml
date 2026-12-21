@@ -22,7 +22,7 @@ permissions:
 jobs:
   bundle:
     name: Bundle and store payload
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       checks: read
@@ -82,7 +82,7 @@ jobs:
               > "$out/$name.tar.gz"
           cp scripts/payload.sha256 "$out/payload.sha256"
           ( cd "$out" && sha256sum "$name.tar.gz" payload.sha256 > SHA256SUMS )
-          printf '{"repo":"%s","commit":"%s","ref_workflow":"%s","build_host":"github-hosted ubuntu-latest runner %s","toolchain":"%s; %s","manifest_files":%s,"built_at_utc":"%s","run_url":"%s/%s/actions/runs/%s"}\n' \
+          printf '{"repo":"%s","commit":"%s","ref_workflow":"%s","build_host":"github-hosted ubuntu-24.04 runner %s","toolchain":"%s; %s","manifest_files":%s,"built_at_utc":"%s","run_url":"%s/%s/actions/runs/%s"}\n' \
             "$REPO" "$SHA" "$GITHUB_WORKFLOW" "$RUNNER_NAME" \
             "$(tar --version | head -n 1)" "$(gzip --version | head -n 1)" \
             "$n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
