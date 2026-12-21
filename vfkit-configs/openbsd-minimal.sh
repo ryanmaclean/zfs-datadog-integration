@@ -61,8 +61,8 @@ echo "Installation will be interactive - follow OpenBSD installer"
 echo ""
 
 vfkit \
-  --cpus $CPUS \
-  --memory $MEMORY \
+  --cpus "$CPUS" \
+  --memory "$MEMORY" \
   --bootloader efi,variable-store="$VM_DIR/efi-vars.fd",create \
   --device virtio-blk,path="$VM_DIR/disk.img" \
   --device virtio-blk,path="$DOWNLOAD_DIR/openbsd-7.6-install.img" \

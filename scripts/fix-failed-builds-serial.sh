@@ -49,7 +49,7 @@ mkdir -p build-logs-serial
 # Fix the SSH-failed VMs
 for VM in debian-zfs rocky-zfs; do
     if limactl list | grep -q "^${VM}.*Running"; then
-        fix_build $VM
+        fix_build "$VM"
         sleep 2
     fi
 done

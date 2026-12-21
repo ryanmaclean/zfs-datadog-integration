@@ -87,8 +87,8 @@ echo "Memory: $MEMORY"
 echo "CPUs: $CPUS"
 
 vfkit \
-  --cpus $CPUS \
-  --memory $MEMORY \
+  --cpus "$CPUS" \
+  --memory "$MEMORY" \
   --bootloader efi,variable-store="$VM_DIR/efi-vars.fd",create \
   --device virtio-blk,path="$VM_DIR/disk.img" \
   --device virtio-blk,path="$VM_DIR/cloud-init.iso" \

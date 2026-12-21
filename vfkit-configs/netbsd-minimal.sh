@@ -72,8 +72,8 @@ echo "Installation will be interactive - follow NetBSD installer"
 echo ""
 
 vfkit \
-  --cpus $CPUS \
-  --memory $MEMORY \
+  --cpus "$CPUS" \
+  --memory "$MEMORY" \
   --bootloader efi,variable-store="$VM_DIR/efi-vars.fd",create \
   --device virtio-blk,path="$VM_DIR/disk.img" \
   --device virtio-blk,path="$DOWNLOAD_DIR/netbsd-10.0-evbarm-aarch64.qcow2" \

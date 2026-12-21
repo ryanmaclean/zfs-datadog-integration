@@ -65,7 +65,7 @@ REMOTE_SCRIPT
 for VM in zfs-test debian-zfs ubuntu-zfs rocky-zfs; do
     if limactl list | grep -q "^$VM.*Running"; then
         echo "=== $VM ==="
-        build_kernel_in_vm $VM "linux" &
+        build_kernel_in_vm "$VM" "linux" &
     fi
 done
 
@@ -82,7 +82,7 @@ echo ""
 echo "=== VERIFICATION ==="
 for VM in zfs-test debian-zfs ubuntu-zfs rocky-zfs freebsd-kernel-build; do
     if limactl list | grep -q "^$VM.*Running"; then
-        echo "[$VM] $(limactl shell $VM -- uname -r 2>/dev/null || echo 'Not accessible')"
+        echo "[$VM] $(limactl shell "$VM" -- uname -r 2>/dev/null || echo 'Not accessible')"
     fi
 done
 

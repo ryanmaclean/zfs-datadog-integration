@@ -25,8 +25,8 @@ echo ""
 
 # Check disk space
 echo "=== Checking Disk Space ==="
-limactl shell $VM_NAME -- df -h /
-AVAIL=$(limactl shell $VM_NAME -- df -BG / | awk 'NR==2 {print $4}' | sed 's/G//')
+limactl shell "$VM_NAME" -- df -h /
+AVAIL=$(limactl shell "$VM_NAME" -- df -BG / | awk 'NR==2 {print $4}' | sed 's/G//')
 echo "Available: ${AVAIL}GB"
 
 if [ "$AVAIL" -lt 15 ]; then
@@ -203,7 +203,7 @@ BUILDSCRIPT
 chmod +x /tmp/build-arm64-kernel.sh
 
 echo "=== Copying Build Script to VM ==="
-limactl copy /tmp/build-arm64-kernel.sh $VM_NAME:/tmp/
+limactl copy /tmp/build-arm64-kernel.sh "$VM_NAME":/tmp/
 
 echo ""
 echo "=========================================="
@@ -217,7 +217,7 @@ echo "Build started at: $(date)"
 echo ""
 
 # Run the build
-if limactl shell $VM_NAME -- bash /tmp/build-arm64-kernel.sh; then
+if limactl shell "$VM_NAME" -- bash /tmp/build-arm64-kernel.sh; then
     echo ""
     echo "=========================================="
     echo "✅ KERNEL BUILD SUCCESSFUL!"

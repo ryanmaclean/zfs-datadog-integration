@@ -199,16 +199,18 @@ OLD_ROUTES='all-datadog.sh checksum-error.sh io-error.sh data-error.sh'
 
 printf 'Checking source files...\n'
 MISSING_SRC=''
-for f in $LIB $ZEDLETS $HANDLERS; do
+while read -r f <&3; do
     [ -f "$SCRIPT_DIR/$f" ] && [ ! -L "$SCRIPT_DIR/$f" ] || MISSING_SRC="$MISSING_SRC $f"
-done
+done 3<<EOF
+$(printf '%s ' "$LIB" "$ZEDLETS" "$HANDLERS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 if [ -n "$MISSING_SRC" ]; then
     err "Missing source files:$MISSING_SRC"
     exit 1
 fi
 ok "All source files found"
 printf '\n'
-for f in install.sh payload.sha256 $LIB $ZEDLETS $HANDLERS config.sh config.sh.example; do
+while read -r f <&3; do
     [ -f "$SCRIPT_DIR/$f" ] || continue
     [ ! -L "$SCRIPT_DIR/$f" ] || { err "Symlinked source file: $f"; exit 1; }
     src_meta=$(stat -c '%u:%a' "$SCRIPT_DIR/$f") || exit 1
@@ -216,7 +218,9 @@ for f in install.sh payload.sha256 $LIB $ZEDLETS $HANDLERS config.sh config.sh.e
     src_mode=${src_meta#*:}
     src_bits=$((0$src_mode))
     [ "$((src_bits & 0022))" -eq 0 ] || { err "Writable source file: $f"; exit 1; }
-done
+done 3<<EOF
+$(printf '%s ' install.sh payload.sha256 "$LIB" "$ZEDLETS" "$HANDLERS" config.sh config.sh.example | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 
 # Callers must pin the reviewed manifest digest outside this uploaded script.
 # The caller verifies install.sh itself before root execution. Once running,
@@ -266,12 +270,14 @@ done < "$manifest"
 
 # Refuse old and partial installations before touching a configuration or
 # ZED. An unknown or modified old route cannot be retired by filename alone.
-for f in $LIB $ZEDLETS $OLD_ROUTES .checksum-error.sh .io-error.sh .data-error.sh config.sh .env.local .zfs-datadog.manifest; do
+while read -r f <&3; do
     if [ -e "$ZED_DIR/$f" ] || [ -L "$ZED_DIR/$f" ]; then
         err "Existing integration path requires reviewed migration: $ZED_DIR/$f"
         exit 1
     fi
-done
+done 3<<EOF
+$(printf '%s ' "$LIB" "$ZEDLETS" "$OLD_ROUTES" .checksum-error.sh .io-error.sh .data-error.sh config.sh .env.local .zfs-datadog.manifest | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 if ! command -v systemctl >/dev/null 2>&1 ||
    ! systemctl is-active --quiet zfs-zed; then
     err "A running systemd zfs-zed service is required for safe activation"
@@ -306,7 +312,9 @@ cleanup() {
                 rollback_quiesced=1
             fi
         fi
-        for path in $installed; do rm -f "$path"; done
+        while read -r path <&3; do rm -f "$path"; done 3<<EOF
+$(printf '%s ' "$installed" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
         if [ "$rollback_quiesced" -eq 1 ]; then
             if ! systemctl start zfs-zed >/dev/null 2>&1; then
                 err "Rollback could not restart zfs-zed; inspect service state"
@@ -321,10 +329,12 @@ trap 'cleanup $?' EXIT
 trap 'exit 1' HUP INT TERM
 mkdir -m 700 "$stage"
 stage_owned=1
-for f in $LIB $ZEDLETS $HANDLERS; do
+while read -r f <&3; do
     cp "$SCRIPT_DIR/$f" "$stage/$f"
     cmp -s "$SCRIPT_DIR/$f" "$stage/$f" || { err "Stage verification failed: $f"; exit 1; }
-done
+done 3<<EOF
+$(printf '%s ' "$LIB" "$ZEDLETS" "$HANDLERS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 if [ -f "$SCRIPT_DIR/config.sh" ]; then
     cp "$SCRIPT_DIR/config.sh" "$stage/config.sh"
 elif [ -f "$SCRIPT_DIR/config.sh.example" ]; then
@@ -335,23 +345,31 @@ else
 fi
 chmod 644 "$stage/$LIB"
 chmod 600 "$stage/config.sh"
-for f in $ZEDLETS $HANDLERS; do chmod 755 "$stage/$f"; done
+while read -r f <&3; do chmod 755 "$stage/$f"; done 3<<EOF
+$(printf '%s ' "$ZEDLETS" "$HANDLERS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 
 # Manifest is the uninstall authority. It binds exact owned postimages to
 # explicit basenames; no wildcard removal or filename-only ownership claim.
 : > "$stage/.zfs-datadog.manifest"
-for f in $LIB config.sh; do
+while read -r f <&3; do
     digest=$(openssl dgst -sha256 "$stage/$f") || exit 1
     printf '%s %s\n' "${digest##*= }" "$f" >> "$stage/.zfs-datadog.manifest"
-done
-for f in $HANDLERS; do
+done 3<<EOF
+$(printf '%s ' "$LIB" config.sh | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
+while read -r f <&3; do
     digest=$(openssl dgst -sha256 "$stage/$f") || exit 1
     printf '%s .%s\n' "${digest##*= }" "$f" >> "$stage/.zfs-datadog.manifest"
-done
-for f in $ZEDLETS; do
+done 3<<EOF
+$(printf '%s ' "$HANDLERS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
+while read -r f <&3; do
     digest=$(openssl dgst -sha256 "$stage/$f") || exit 1
     printf '%s %s\n' "${digest##*= }" "$f" >> "$stage/.zfs-datadog.manifest"
-done
+done 3<<EOF
+$(printf '%s ' "$ZEDLETS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 chmod 600 "$stage/.zfs-datadog.manifest"
 
 systemctl stop zfs-zed || { err "Cannot quiesce zfs-zed"; exit 1; }
@@ -360,18 +378,24 @@ if systemctl is-active --quiet zfs-zed; then
     err "zfs-zed is still active after stop"
     exit 1
 fi
-for f in $LIB config.sh; do
+while read -r f <&3; do
     ln "$stage/$f" "$ZED_DIR/$f" || { err "Activation collision: $f"; exit 1; }
     installed="$installed $ZED_DIR/$f"
-done
-for f in $HANDLERS; do
+done 3<<EOF
+$(printf '%s ' "$LIB" config.sh | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
+while read -r f <&3; do
     ln "$stage/$f" "$ZED_DIR/.$f" || { err "Activation collision: .$f"; exit 1; }
     installed="$installed $ZED_DIR/.$f"
-done
-for f in $ZEDLETS; do
+done 3<<EOF
+$(printf '%s ' "$HANDLERS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
+while read -r f <&3; do
     ln "$stage/$f" "$ZED_DIR/$f" || { err "Activation collision: $f"; exit 1; }
     installed="$installed $ZED_DIR/$f"
-done
+done 3<<EOF
+$(printf '%s ' "$ZEDLETS" | tr -s ' \t\n' '\n' | sed '/^$/d')
+EOF
 ln "$stage/.zfs-datadog.manifest" "$ZED_DIR/.zfs-datadog.manifest" || {
     err "Manifest activation collision"
     exit 1

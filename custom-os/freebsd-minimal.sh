@@ -23,7 +23,7 @@ mkdir -p "$OUTDIR"
 
 # Download minimal FreeBSD base
 cd "$OUTDIR"
-fetch https://download.freebsd.org/releases/arm64/aarch64/$VERSION-RELEASE/base.txz
+fetch "https://download.freebsd.org/releases/arm64/aarch64/$VERSION-RELEASE/base.txz"
 
 # Extract to rootfs
 mkdir -p rootfs

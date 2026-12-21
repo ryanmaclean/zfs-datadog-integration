@@ -30,7 +30,7 @@ log_error() { echo -e "${RED}[✗]${NC} $1"; }
 log_warning() { echo -e "${YELLOW}[!]${NC} $1"; }
 
 # Check if QEMU is installed
-if ! command -v $QEMU_CMD &> /dev/null; then
+if ! command -v "$QEMU_CMD" &> /dev/null; then
     log_error "QEMU not found. Installing via Homebrew..."
     brew install qemu
 fi
@@ -76,8 +76,8 @@ echo ""
 # Run QEMU
 $QEMU_CMD \
     -accel hvf \
-    -machine $QEMU_MACHINE \
-    -cpu $QEMU_CPU \
+    -machine "$QEMU_MACHINE" \
+    -cpu "$QEMU_CPU" \
     "${QEMU_BIOS[@]}" \
     -smp 2 \
     -m 4G \

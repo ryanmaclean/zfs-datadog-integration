@@ -8,7 +8,7 @@
 set +e  # Don't exit on error
 
 LOGS_DIR="build-logs-robust"
-mkdir -p $LOGS_DIR
+mkdir -p "$LOGS_DIR"
 
 echo "=== BUILDING ALL ARM64 KERNELS - ROBUST MODE ==="
 echo "Started: $(date)"
@@ -81,7 +81,7 @@ REMOTE_SCRIPT
 echo ""
 for VM in debian-zfs ubuntu-zfs rocky-zfs zfs-test; do
     if limactl list | grep -q "^${VM}.*Running"; then
-        build_in_vm $VM
+        build_in_vm "$VM"
         sleep 2
     fi
 done
@@ -127,7 +127,7 @@ echo "=== RESULTS ==="
 for VM in debian-zfs ubuntu-zfs rocky-zfs zfs-test; do
     if [ -f "$LOGS_DIR/${VM}.log" ]; then
         if grep -q "SUCCESS" "$LOGS_DIR/${VM}.log"; then
-            SIZE=$(limactl shell $VM -- ls -lh /boot/vmlinuz-m-series 2>/dev/null | awk '{print $5}')
+            SIZE=$(limactl shell "$VM" -- ls -lh /boot/vmlinuz-m-series 2>/dev/null | awk '{print $5}')
             echo "✓ ${VM}: BUILT ($SIZE)"
         else
             echo "✗ ${VM}: Failed (check log)"

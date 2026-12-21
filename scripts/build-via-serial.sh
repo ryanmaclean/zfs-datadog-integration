@@ -28,7 +28,7 @@ build_via_serial() {
 for VM in zfs-test freebsd-build debian-zfs rocky-zfs; do
     echo ""
     echo "=== $VM ==="
-    build_via_serial $VM
+    build_via_serial "$VM"
 done
 
 echo ""
